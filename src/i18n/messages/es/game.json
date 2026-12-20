@@ -170,6 +170,8 @@
       "gainsTooFast": "El coche gana velocidad más rápido de lo que puede",
       "banned": "Este piloto no puede publicar en las clasificaciones online",
       "impliedSpeed": "Las posiciones indican una velocidad superior a 420 km/h",
+      "lapTooFast": "Esta vuelta es más rápida de lo que cualquier coche puede hacerla",
+      "lapTooShort": "Esta vuelta no recorre todo el circuito",
       "nameTakenApp": "Este nombre ya está en uso. Si es tuyo en librecorsa.org, guarda allí tu clave de piloto y cárgala aquí en Tiempos, o inicia sesión en la cuenta que la tiene. O corre con otro nombre",
       "serverProblem": "La clasificación tuvo un problema. Inténtalo de nuevo en un momento",
       "tooManyRequests": "Demasiadas solicitudes, inténtalo más tarde",

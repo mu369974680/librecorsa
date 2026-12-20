@@ -170,6 +170,8 @@
       "gainsTooFast": "Das Auto gewinnt schneller an Tempo, als es kann",
       "banned": "Dieser Fahrer darf nicht in die Online-Bestenlisten eintragen",
       "impliedSpeed": "Die Positionen ergeben eine Geschwindigkeit über 420 km/h",
+      "lapTooFast": "Diese Runde ist schneller, als irgendein Auto sie fahren kann",
+      "lapTooShort": "Diese Runde deckt nicht die ganze Strecke ab",
       "nameTakenApp": "Dieser Name ist vergeben. Wenn es deiner von librecorsa.org ist, speichere dort deinen Fahrerschlüssel und lade ihn hier unter Rundenzeiten, oder melde dich mit dem Konto an, zu dem er gehört. Oder fahre unter einem anderen Namen",
       "serverProblem": "Die Bestenliste hatte ein Problem. Versuche es gleich noch einmal",
       "tooManyRequests": "Zu viele Anfragen, versuche es später noch einmal",

@@ -536,15 +536,30 @@ export function currentPhysicsByCar(base: number): Record<VehicleModelId, number
   return Object.fromEntries(VEHICLE_MODEL_IDS.map((v) => [v, revisionOnBoard(base, v)])) as Record<VehicleModelId, number>;
 }
 
+/** A car id or revision as it may stand in SQL text: the build's own ids and whole numbers, never a request's */
+const SQL_CAR_ID_RE = /^[a-z0-9_-]+$/;
+
 /**
  * The rows of every car at its revision on the board of base revision `base` on a circuit: a WHERE clause and its
- * binds (after the circuit and event)
+ * binds (after the circuit and event).
+ *
+ * The cars and revisions are written into the SQL, not bound: they come from this build's car list, and D1 refuses a
+ * statement with more than 100 bound values. Bound, 30 cars took 90, so a driver's place on the all-cars board (the
+ * clause twice) failed every time ("too many SQL variables", Dec 2026). `physics IN (...)` lets the board order's index
+ * seek each car's revision instead of reading every revision, event and realism of each car on the circuit; the
+ * CASE keeps each car to its own revision.
  */
 export function currentPhysicsWhere(base: number): { sql: string; binds: unknown[] } {
   const current = Object.entries(currentPhysicsByCar(base));
+  for (const [v, p] of current) {
+    if (!SQL_CAR_ID_RE.test(v) || !Number.isInteger(p)) throw new Error(`car id not fit for SQL: ${v}`);
+  }
+  const revisions = [...new Set(current.map(([, p]) => p))].sort((a, b) => a - b);
   return {
-    sql: `vehicle IN (${current.map(() => "?").join(", ")}) AND physics = CASE vehicle ${current.map(() => "WHEN ? THEN ?").join(" ")} END`,
-    binds: [...current.map(([v]) => v), ...current.flat()],
+    sql:
+      `vehicle IN (${current.map(([v]) => `'${v}'`).join(", ")}) AND physics IN (${revisions.join(", ")}) ` +
+      `AND physics = CASE vehicle ${current.map(([v, p]) => `WHEN '${v}' THEN ${p}`).join(" ")} END`,
+    binds: [],
   };
 }
 
@@ -595,7 +610,9 @@ async function keptBoard(
     db.prepare(`${rowsIn(`${bestTable} b`)} WHERE ${boardCond} ORDER BY b.lap_time_ms, b.created_at, b.lap_id LIMIT ? OFFSET ?`).bind(...key, opts.limit, opts.offset),
     db.prepare(`SELECT drivers FROM ${countTable} WHERE ${plainCond}`).bind(...key),
     // The revisions this car has laps under, newest first (across all classes, matching the fallback query)
-    db.prepare("SELECT physics FROM board_counts WHERE track_id = ? AND vehicle = ? AND event = ? AND drivers > 0 ORDER BY physics DESC").bind(track, vehicle, event),
+    // `+drivers` keeps the planner on the primary key: on `drivers > ?` it took board_counts_event (migration 0023) and
+    // read every board of the event, ~860 rows, for the two or three of this car (Dec 2026)
+    db.prepare("SELECT physics FROM board_counts WHERE track_id = ? AND vehicle = ? AND event = ? AND +drivers > 0 ORDER BY physics DESC").bind(track, vehicle, event),
   ];
   const { nameKey, near } = opts;
   if (nameKey) {
@@ -666,7 +683,8 @@ async function keptAllCarsBoard(
   const best = `SELECT lap_id, name_key, lap_time_ms, created_at, ROW_NUMBER() OVER (PARTITION BY name_key ORDER BY ${order}) AS rn FROM ${bestTable} WHERE ${where}`;
   const statements = [
     db
-      .prepare(`SELECT l.* FROM (${best}) b JOIN laps l ON l.id = b.lap_id WHERE b.rn = 1 ORDER BY b.lap_time_ms, b.created_at, b.lap_id LIMIT ? OFFSET ?`)
+      // The page is cut before its laps are joined: joined first, every driver's lap row was read for one page
+      .prepare(`SELECT l.* FROM (SELECT lap_id, lap_time_ms, created_at FROM (${best}) WHERE rn = 1 ORDER BY ${order} LIMIT ? OFFSET ?) b JOIN laps l ON l.id = b.lap_id ORDER BY b.lap_time_ms, b.created_at, b.lap_id`)
       .bind(...binds, opts.limit, opts.offset),
     db.prepare(`SELECT COUNT(DISTINCT name_key) AS total FROM ${bestTable} WHERE ${where}`).bind(...binds),
   ];
@@ -674,11 +692,17 @@ async function keptAllCarsBoard(
     const meSub = `(SELECT lap_time_ms AS t, created_at AS c, lap_id AS i FROM ${bestTable} WHERE ${where} AND name_key = ? ORDER BY ${order} LIMIT 1)`;
     statements.push(
       db.prepare(`SELECT l.* FROM (SELECT lap_id FROM ${bestTable} WHERE ${where} AND name_key = ? ORDER BY ${order} LIMIT 1) b JOIN laps l ON l.id = b.lap_id`).bind(...binds, nameKey),
+      // A driver is ahead when any of their rows is (their best is then ahead too), so the place counts the drivers
+      // among the rows ahead, read from the board order's index, instead of ranking every driver on the circuit
       db
         .prepare(
-          `WITH me AS ${meSub}, b AS (${best}) SELECT COALESCE(SUM(b.lap_time_ms < me.t), 0) AS ahead, MAX(CASE WHEN b.lap_time_ms < me.t THEN b.lap_time_ms END) AS above, COALESCE(SUM((b.lap_time_ms, b.created_at, b.lap_id) < (me.t, me.c, me.i)), 0) AS before FROM me JOIN b ON b.rn = 1`,
+          `WITH me AS ${meSub} SELECT ` +
+            `(SELECT COUNT(DISTINCT b.name_key) FROM ${bestTable} b WHERE ${where} AND b.lap_time_ms < me.t) AS ahead, ` +
+            `(SELECT MAX(t) FROM (SELECT MIN(b.lap_time_ms) AS t FROM ${bestTable} b WHERE ${where} AND b.lap_time_ms < me.t GROUP BY b.name_key)) AS above, ` +
+            `(SELECT COUNT(DISTINCT b.name_key) FROM ${bestTable} b WHERE ${where} AND b.lap_time_ms <= me.t AND (b.lap_time_ms, b.created_at, b.lap_id) < (me.t, me.c, me.i)) AS before ` +
+            "FROM me",
         )
-        .bind(...binds, nameKey, ...binds),
+        .bind(...binds, nameKey, ...binds, ...binds, ...binds),
     );
     if (near > 0) {
       const ordered = `SELECT lap_id, name_key, ROW_NUMBER() OVER (ORDER BY ${order}) AS pos FROM (${best}) WHERE rn = 1`;

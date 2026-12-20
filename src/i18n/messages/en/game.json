@@ -170,6 +170,8 @@
       "gainsTooFast": "The car accelerated faster than possible",
       "banned": "This driver can't post to the online boards",
       "impliedSpeed": "Recorded positions imply a speed over 420 km/h",
+      "lapTooFast": "This lap is faster than any car can drive it",
+      "lapTooShort": "This lap doesn't cover the whole circuit",
       "nameTakenApp": "This name is taken. If it's yours on librecorsa.org, sign in to that account, or export your driver key there and import it under Lap times. Otherwise, pick another name",
       "serverProblem": "The online board ran into a problem. Try again in a moment",
       "tooManyRequests": "Too many requests. Try again later",

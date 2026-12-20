@@ -16,8 +16,8 @@ import { readAdmin } from "./admin-fetch";
 const loadDashboard = () => import("./Dashboard").then((m) => m.Dashboard);
 const Dashboard = dynamic(loadDashboard, { ssr: false, loading: () => <div className="h-dvh bg-lc-void" /> });
 
-/** The range the dashboard opens on */
-const FIRST_DAYS = 30;
+/** The range the dashboard opens on: a week reads a quarter of a month's rows, and 30 or 90 days are a pick away */
+const FIRST_DAYS = 7;
 
 type GateState = "idle" | "checking" | "refused" | "busy" | "failed";
 const PROBLEM: Partial<Record<GateState, string>> = {

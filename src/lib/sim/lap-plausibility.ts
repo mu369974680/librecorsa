@@ -27,6 +27,13 @@ export const SPEED_PATH_MARGIN_M = 50;
 export const MAX_TRACK_PATH_MISMATCH = 0.06;
 export const TRACK_PATH_MARGIN_M = 100;
 /**
+ * Fastest average speed (km/h) of a whole lap, distance driven over time, in any car. Honest board laps average at
+ * most 324 km/h (the LC25 round the Daytona oval) and top out at 366 km/h (the LC25 down the Mulsanne straight) (771
+ * laps, 16 Dec 2026); a lap can't average more than the fastest car's top speed. Made-up laps round a loop of their
+ * own at a steady 400 km/h went on the board on 15 Dec
+ */
+export const MAX_LAP_AVERAGE_KMH = 375;
+/**
  * Sustained acceleration (`sustainedAccelG`): how fast the car gains speed, in g, over a stretch of the lap, read
  * twice: from the recorded speed (median of `ACCEL_MEDIAN_SAMPLES` samples, so one glitched sample can't move it)
  * over `ACCEL_SPEED_WINDOW_S`, and from the positions (distance driven over `ACCEL_POSITION_SPAN_S`, steady against
@@ -188,6 +195,8 @@ export function lapPlausibilityProblem(
   if (Math.abs(path - maxS) > MAX_TRACK_PATH_MISMATCH * path + TRACK_PATH_MARGIN_M) {
     return "Distance driven does not match the lap length";
   }
+  const seconds = data[last] - data[0];
+  if (seconds <= 0 || (path / seconds) * 3.6 > MAX_LAP_AVERAGE_KMH) return "The lap is faster than any car can drive it";
   if (opts.vehicle && sustainedAccelG(data) > MAX_SUSTAINED_ACCEL_G[opts.vehicle]) {
     return "The car gains speed faster than it can";
   }

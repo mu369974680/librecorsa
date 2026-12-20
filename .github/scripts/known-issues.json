@@ -1,0 +1,23 @@
+[
+  {
+    "id": "phone_performance",
+    "title": "low frame rate on phones and tablets",
+    "kinds": ["bug", "idea"],
+    "match": "The game runs slowly, lags, stutters or has a low frame rate on a phone or tablet, without a specific crash or error.",
+    "reply": "Performance on phones and tablets is being worked on. In the meantime, the **Cap to 30 fps** button on the low frame rate notice (at the pause screen or on the title screen) makes it steadier, and Graphics on Low helps too. A computer is the main platform and runs the game best."
+  },
+  {
+    "id": "chrome_translate",
+    "title": "the game stops when Chrome translates the page",
+    "kinds": ["bug"],
+    "match": "The simulator stops, freezes or shows 'The simulator stopped' when crossing the finish line or finishing a lap, especially for a reporter who doesn't write in English.",
+    "reply": "Chrome's page translator can break the game's HUD, which then shows \"The simulator stopped\". The current version turns translation off on the game page: please reload with Ctrl+F5 (or close and reopen the app) and check that Chrome isn't translating the page. If it still happens, reply here with the circuit and car."
+  },
+  {
+    "id": "antivirus_false_positive",
+    "title": "antivirus warning on the Windows download",
+    "kinds": ["bug"],
+    "match": "Windows Defender, the browser or an antivirus flags the downloaded LibreCorsa .zip or .exe as a virus or unsafe.",
+    "reply": "This is a false positive: the Windows app isn't code-signed yet, so Defender and some browsers flag it. Signing is on its way through the SignPath Foundation. Until then you can allow the file, or play in the browser at https://librecorsa.org."
+  }
+]

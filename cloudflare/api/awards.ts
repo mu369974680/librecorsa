@@ -747,7 +747,8 @@ export async function listAwards(db: D1Database, opts: { all?: boolean; q?: stri
     const like = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
     const found = await db
       .prepare(
-        "SELECT d.name_key AS nameKey, COALESCE((SELECT driver_name FROM laps WHERE laps.name_key = d.name_key ORDER BY created_at DESC LIMIT 1), d.name_key) AS name FROM drivers d WHERE d.name_key LIKE ? ESCAPE '\\' ORDER BY d.last_seen DESC LIMIT 20",
+        // The 20 names first, then the name each shows: looked up for every match, a short search read thousands of laps
+        "SELECT d.name_key AS nameKey, COALESCE((SELECT driver_name FROM laps WHERE laps.name_key = d.name_key ORDER BY created_at DESC LIMIT 1), d.name_key) AS name FROM (SELECT name_key, last_seen FROM drivers WHERE name_key LIKE ? ESCAPE '\\' ORDER BY last_seen DESC LIMIT 20) d ORDER BY d.last_seen DESC",
       )
       .bind(like)
       .all<{ nameKey: string; name: string }>();

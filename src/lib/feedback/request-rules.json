@@ -41,6 +41,13 @@
     "3dexport.com",
     "3dcadbrowser.com"
   ],
+  "modelOnlyCarDomains": [
+    "sketchfab.com",
+    "skfb.ly"
+  ],
+  "bannedCreatorNames": [
+    "dave love"
+  ],
   "blockedCreators": [
     "acc",
     "assetto corsa",

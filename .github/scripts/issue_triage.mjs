@@ -246,6 +246,27 @@ export function triageIssue({ title = "", body = "", labels = [], authorAssociat
       };
     }
 
+    // 1c-2. A creator whose models aren't accepted, named anywhere in the creator field ("Dave Love Sketchfab")
+    const bannedCreator = rules.bannedCreatorNames.find((name) => ` ${normCreator.replace(/[^\p{L}\p{N}]+/gu, " ")} `.includes(` ${name} `));
+    if (bannedCreator) {
+      const marker = "<!-- librecorsa-triage:banned-creator -->";
+      return {
+        action: "close",
+        reason: "banned-creator",
+        closeReason: "not_planned",
+        addLabels: ["invalid-source"],
+        marker,
+        comment: [
+          marker,
+          "Thanks for the request!",
+          "",
+          "Models from this creator aren't accepted in LibreCorsa.",
+          "",
+          "If you find an Assetto Corsa or rFactor 1/2 mod of it and its modder agrees, feel free to open a new request with their page and reply.",
+        ].join("\n"),
+      };
+    }
+
     // 1d. Missing model URL
     if (linkUrls.length === 0) {
       const marker = "<!-- librecorsa-triage:missing-link -->";
@@ -301,6 +322,32 @@ export function triageIssue({ title = "", body = "", labels = [], authorAssociat
           "Closing this one for now until you get permission from the modder (or confirm an open Creative Commons / CC0 license). Once the creator says yes, comment here with their reply and link so we can reopen it!",
           "",
           OFFLINE_MOD_NOTE,
+        ].join("\n"),
+      };
+    }
+
+    // 1f. A car from a 3D model site: a drivable car needs physics, sounds and more, not just a model. Asked for
+    // them; the daily job in issue_gemini.mjs (closeModelOnlyCars) closes the request after 3 days without a reply,
+    // or once the reply says the files don't exist.
+    const isCarRequest =
+      /^car\b/.test(normalizePhrase(sections.get("car or track?") ?? "")) || /^\[car request\]/i.test(titleLower);
+    const modelOnlyHost = linkUrls.map(classifyUrl).find((v) => v.kind === "ok" && matchesDomain(v.host, rules.modelOnlyCarDomains))?.host;
+    if (isCarRequest && modelOnlyHost) {
+      const marker = "<!-- librecorsa-triage:needs-car-files -->";
+      return {
+        action: "needs_more_info",
+        reason: "model-only-car",
+        addLabels: ["needs-car-files"],
+        marker,
+        comment: [
+          marker,
+          "Thanks for the request!",
+          "",
+          `\`${modelOnlyHost}\` has 3D models only. A car in LibreCorsa also needs **physics** (engine, gearbox, suspension, tyres and aero data) and **engine sounds**, so a model on its own can't be added.`,
+          "",
+          "Do you have those files for this car, for example an Assetto Corsa or rFactor 1/2 mod of it whose modder agrees? If so, reply with the mod's page and the modder's permission.",
+          "",
+          "This request will be closed in 3 days if there's no reply, or if those files don't exist.",
         ].join("\n"),
       };
     }

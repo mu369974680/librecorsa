@@ -62,6 +62,8 @@ import { turnConfigured } from "./turn";
 import { recordUsage, rollUpUsage } from "./usage";
 import { adminLinkSupporter, adminSupportReach, handleWebhook, recordSupportPress, setSupporterCredit, supporterCode, supporterCredits, supportProgress } from "./support";
 import { circuitStats, driversToDate, popularRanks, publicStats, siteTotals } from "./stats";
+import { sharedRows } from "./shared-answers";
+import { summarizeUsage } from "./usage-summary";
 import { accountProviders, accountsOn, handleAccounts, isAccountsPath, type AccountsDeps } from "./accounts";
 import { adminClearDriverCareers, adminDeleteCareer, careerDetail, listCareers, submitCareer } from "./career-board";
 import type { AccountProvider } from "../../src/lib/account/api-types";
@@ -400,8 +402,8 @@ export async function routeRaceSocket(races: DurableObjectNamespace, request: Re
 }
 
 /**
- * The Worker's hourly cron (wrangler.jsonc `triggers`): rolls up waiting usage reports into `usage_extra` (usage.ts)
- * and prunes expired `lap_posts` and aged `steward_incidents` off the request hot paths. Nothing to do without D1.
+ * The Worker's hourly cron (wrangler.jsonc `triggers`): rolls up waiting usage reports into `usage_extra` (usage.ts),
+ * fills the usage summaries' finished days and trims old raw usage rows (usage-summary.ts), and prunes expired `lap_posts` and aged `steward_incidents` off the request hot paths. Nothing to do without D1.
  */
 const INCIDENT_RETENTION_MS = 60 * 86_400_000;
 
@@ -411,6 +413,12 @@ export async function handleScheduled(env: Env, nowMs = Date.now()): Promise<voi
     await rollUpUsage(env.BOARD_DB);
   } catch (err) {
     console.error("usage roll-up", err);
+  }
+  try {
+    // After the roll-up, so the day's rows are all in when a finished day is summarized
+    await summarizeUsage(env.BOARD_DB, nowMs);
+  } catch (err) {
+    console.error("usage summaries", err);
   }
   try {
     await pruneLapPosts(env.BOARD_DB, nowMs);
@@ -647,13 +655,21 @@ export async function handleApi(request: Request, env: Env, url: URL, inject: Ap
     if (url.search) return json({ ok: false, error: "No query string here" }, 400, origin);
     if (await overLimit(env.STATS_LIMIT, request)) return tooMany(origin);
     const db = env.BOARD_DB;
+    // The ranks and the totals: behind the edge copy, one worked out for every place at once (shared-answers.ts).
+    // Cloudflare keeps an edge copy per data centre, so each of the 70-200 that missed a day scanned every usage row
+    // again (~1M, Dec 2026)
+    const keptForAll = async <T,>(key: string, forS: number, compute: () => Promise<T>): Promise<T> => {
+      const nowMs = Date.now();
+      const [answer] = await sharedRows(db, key, nowMs, forS * 1000, async () => [await compute()]);
+      return answer;
+    };
     try {
       if (path === "/api/stats/popular") {
         return await cachedSharedJson(
           "https://stats-cache.internal/api/stats/popular",
           SHARED_ANSWER_S.popular,
           origin,
-          async () => ({ ok: true, ...(await popularRanks(db, Date.now())) }),
+          async () => ({ ok: true, ...(await keptForAll("stats-popular:1", SHARED_ANSWER_S.popular, () => popularRanks(db, Date.now()))) }),
           inject.statsCache,
         );
       }
@@ -670,7 +686,7 @@ export async function handleApi(request: Request, env: Env, url: URL, inject: Ap
         `https://stats-cache.internal/api/stats/totals?b=${config.board ? 1 : 0}`,
         SHARED_ANSWER_S.totals,
         origin,
-        async () => ({ ok: true, ...(await siteTotals(db, config.board)) }),
+        async () => ({ ok: true, ...(await keptForAll(`stats-totals:1:${config.board ? 1 : 0}`, SHARED_ANSWER_S.totals, () => siteTotals(db, config.board))) }),
         inject.statsCache,
       );
     } catch (err) {
@@ -990,7 +1006,7 @@ export async function handleApi(request: Request, env: Env, url: URL, inject: Ap
         return json(answer.body, answer.status, origin);
       } catch (err) {
         console.error("admin awards list failed:", err instanceof Error ? err.message : "error");
-        return notFound(origin);
+        return busy(origin);
       }
     }
     if (path === "/api/admin/awards" && request.method === "POST" && env.BOARD_DB) {

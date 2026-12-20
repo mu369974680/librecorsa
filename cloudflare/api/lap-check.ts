@@ -31,12 +31,11 @@ const CIRCUIT_LENGTH_M: ReadonlyMap<string, number> = new Map(
   (trackIndex as { id: string; lengthM?: number }[]).filter((t) => typeof t.lengthM === "number" && t.lengthM > 0).map((t) => [t.id, t.lengthM as number])
 );
 /**
- * The track distance a lap reaches, as a share of the circuit's length. Honest laps on every circuit, hill climbs
- * included, reach 0.997-1.001 of it (784 board laps, 16 Dec 2026); a made-up lap that drives a small loop of its own,
- * or a long one, does not
+ * The least track distance a lap reaches, as a share of the circuit's length. Honest laps on every circuit, hill
+ * climbs included, reach 0.997-1.001 of it (771 board laps, 16 Dec 2026); a made-up lap round a small loop of its own
+ * does not. A longer loop is held by the average-speed cap instead (MAX_LAP_AVERAGE_KMH)
  */
 const MIN_LAP_LENGTH_SHARE = 0.97;
-const MAX_LAP_LENGTH_SHARE = 1.02;
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null && !Array.isArray(value);
@@ -124,7 +123,7 @@ export function checkLap(raw: unknown): LapCheck {
   if (lengthM !== undefined) {
     let reachedM = 0;
     for (let i = 0; i < count; i++) reachedM = Math.max(reachedM, samples[i * LAP_SAMPLE_STRIDE + 1]);
-    if (reachedM < MIN_LAP_LENGTH_SHARE * lengthM || reachedM > MAX_LAP_LENGTH_SHARE * lengthM) {
+    if (reachedM < MIN_LAP_LENGTH_SHARE * lengthM) {
       return bad("The lap does not cover the circuit's length");
     }
   }

@@ -170,6 +170,8 @@
       "gainsTooFast": "La voiture prend de la vitesse plus vite qu'elle ne le peut",
       "banned": "Ce pilote ne peut pas publier dans les classements en ligne",
       "impliedSpeed": "Les positions indiquent une vitesse supérieure à 420 km/h",
+      "lapTooFast": "Ce tour est plus rapide qu'aucune voiture ne peut le faire",
+      "lapTooShort": "Ce tour ne couvre pas tout le circuit",
       "nameTakenApp": "Ce nom est déjà pris. Si c’est le vôtre sur librecorsa.org, enregistrez-y votre clé de pilote et chargez-la ici dans Chronos, ou connectez-vous au compte qui la détient. Sinon, courez sous un autre nom",
       "serverProblem": "Le classement a rencontré un problème. Réessayez dans un instant",
       "tooManyRequests": "Trop de requêtes, réessayez plus tard",

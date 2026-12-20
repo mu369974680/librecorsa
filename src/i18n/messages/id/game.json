@@ -170,6 +170,8 @@
       "gainsTooFast": "Mobil menambah kecepatan lebih cepat dari kemampuannya",
       "banned": "Pembalap ini tidak bisa mengirim ke papan peringkat online",
       "impliedSpeed": "Posisi yang direkam menunjukkan kecepatan di atas 420 km/h",
+      "lapTooFast": "Lap ini lebih cepat daripada yang bisa ditempuh mobil mana pun",
+      "lapTooShort": "Lap ini tidak menempuh seluruh sirkuit",
       "nameTakenApp": "Nama ini sudah dipakai. Kalau itu namamu dari librecorsa.org, simpan kunci pembalapmu di sana lalu muat di sini lewat Waktu Lap, atau masuk ke akun yang menyimpannya. Atau balapan dengan nama lain",
       "serverProblem": "Papan waktu lap mengalami masalah. Coba lagi sebentar lagi",
       "tooManyRequests": "Terlalu banyak permintaan, coba lagi nanti",

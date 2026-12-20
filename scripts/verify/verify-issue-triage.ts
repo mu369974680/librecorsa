@@ -293,5 +293,65 @@ check(
   JSON.stringify(creatorDetailLine),
 );
 
+// #601: a car from Sketchfab, open license, "they said no" from sim modders
+const r601 = triageIssue({
+  title: "[Car request] RB22 2026",
+  labels: ["content-request"],
+  authorAssociation: "NONE",
+  body: [
+    "### Car or track?", "", "Car", "",
+    "### Model link", "", "https://sketchfab.com/3d-models/2026-redbull-rb22-0a3d24a58e0549d591a5a48c22eec383", "",
+    "### Asked the modders?", "", "Yes, they said no", "",
+    "### Creator / modder", "", "Some Modeller", "",
+    "### License", "", "CC BY-NC / CC BY-NC-SA", "",
+    "### Permission to use it", "", "The license allows it",
+  ].join("\n"),
+});
+check("Sketchfab car: asks for physics and sound files, stays open", r601.action === "needs_more_info" && r601.reason === "model-only-car" && r601.addLabels.join() === "needs-car-files" && (r601.comment ?? "").includes("engine sounds"), r601.reason);
+const r601NoPerm = triageIssue({
+  title: "[Car request] RB22 2026",
+  labels: ["content-request"],
+  authorAssociation: "NONE",
+  body: "### Car or track?\n\nCar\n\n### Model link\n\nhttps://sketchfab.com/3d-models/x-0a3d24a58e0549d591a5a48c22eec383\n\n### Creator / modder\n\nSomeone\n\n### License\n\nDon't know\n\n### Permission to use it\n\nNot asked yet",
+});
+check("Sketchfab car without permission still closes for permission first", r601NoPerm.action === "close" && r601NoPerm.reason === "needs-permission", r601NoPerm.reason);
+check("Model-only car comment has no risky links", findRiskyLinks(r601.comment ?? "").length === 0);
+
+const rSkfbTrack = triageIssue({
+  title: "[Track request] Some circuit",
+  labels: ["content-request"],
+  authorAssociation: "NONE",
+  body: [
+    "### Car or track?", "", "Track", "",
+    "### Model link", "", "https://sketchfab.com/3d-models/some-circuit-0123456789abcdef0123456789abcdef", "",
+    "### Asked the modders?", "", "Yes, they said no", "",
+    "### Creator / modder", "", "Some Modeller", "",
+    "### License", "", "CC BY / CC BY-SA", "",
+    "### Permission to use it", "", "The license allows it",
+  ].join("\n"),
+});
+check("Sketchfab circuit stays open (last resort for circuits)", rSkfbTrack.action === "ok", rSkfbTrack.reason);
+
+const rBanned = triageIssue({
+  title: "[Track request] Somewhere",
+  labels: ["content-request"],
+  authorAssociation: "NONE",
+  body: [
+    "### Car or track?", "", "Track", "",
+    "### Model link", "", "https://www.overtake.gg/downloads/somewhere.123/", "",
+    "### Creator / modder", "", "Dave Love SkechTab", "",
+    "### License", "", "CC BY / CC BY-SA", "",
+    "### Permission to use it", "", "The license allows it",
+  ].join("\n"),
+});
+check("Banned creator named within the creator field closes", rBanned.action === "close" && rBanned.reason === "banned-creator", rBanned.reason);
+const rNotBanned = triageIssue({
+  title: "[Car request] X",
+  labels: ["content-request"],
+  authorAssociation: "NONE",
+  body: "### Car or track?\n\nCar\n\n### Model link\n\nhttps://www.overtake.gg/downloads/x.1/\n\n### Creator / modder\n\nDavelovely\n\n### License\n\nCC BY / CC BY-SA\n\n### Permission to use it\n\nThe license allows it",
+});
+check("A name that only contains the banned one isn't matched", rNotBanned.action === "ok", rNotBanned.reason);
+
 console.log(failed ? `\n${failed} issue triage check(s) failed.` : "\nAll issue triage checks passed.");
 if (failed) process.exit(1);

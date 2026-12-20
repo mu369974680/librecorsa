@@ -16,7 +16,7 @@ body:
         - The link is from a **mod reupload / piracy site** (such as `assettoworld.com`, `assettolab.ru`, `assettocorsa.club`, `modland.net`, etc.), a direct file host (`mega.nz`, `drive.google.com`, `sharemods.com`…), or a paid 3D store.
         - The model is ripped from another game (Assetto Corsa, ACC, iRacing, Forza, Gran Turismo, F1 games…) without the original creator's permission.
         - You haven't asked the creator yet or there is no open license / written permission attached.
-        - **Sketchfab:** models tagged "Ripped" or "Assetto Corsa" aren't accepted.
+        - **Sketchfab cars:** a car needs physics and engine sounds, not just a 3D model. A Sketchfab car request is closed after 3 days unless you can provide them, for example as an Assetto Corsa or rFactor 1/2 mod whose modder agrees. Sketchfab is only a last resort for circuits, and models tagged "Ripped" or "Assetto Corsa" aren't accepted.
         - **OverTake mods:** ask the modder for permission first, and only open a request once they've said yes.
 
         *(Tip: if you just want to drive an unencrypted Assetto Corsa mod privately, the LibreCorsa desktop app lets you import it locally for offline hotlapping.)*
@@ -46,7 +46,7 @@ body:
     id: modders
     attributes:
       label: Asked the modders?
-      description: "OverTake mods: did the modder say yes? Sketchfab links: did you ask sim modders for permission first, and did they say no?"
+      description: "OverTake mods: did the modder say yes? Sketchfab circuits: did you ask sim modders for permission first, and did they say no?"
   - type: input
     id: creator
     attributes:

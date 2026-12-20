@@ -170,6 +170,8 @@
       "gainsTooFast": "Araç, yapabileceğinden daha hızlı hızlanıyor",
       "banned": "Bu sürücü çevrimiçi sıralamalara gönderemez",
       "impliedSpeed": "Konumlar 420 km/h üzerinde bir hız gösteriyor",
+      "lapTooFast": "Bu tur, hiçbir aracın sürebileceğinden daha hızlı",
+      "lapTooShort": "Bu tur pistin tamamını kapsamıyor",
       "nameTakenApp": "Bu ad alınmış. librecorsa.org’daki adın buysa pilot anahtarını orada kaydet ve burada Süreler altında yükle ya da anahtarın bağlı olduğu hesapla giriş yap. Ya da başka bir adla yarış",
       "serverProblem": "Tabloda bir sorun oluştu. Birazdan tekrar dene",
       "tooManyRequests": "Çok fazla istek, daha sonra tekrar dene",

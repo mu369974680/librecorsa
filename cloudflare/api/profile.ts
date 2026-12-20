@@ -118,9 +118,22 @@ export function isOfficialProfileBoard(trackId: string, vehicle: string, physics
   return OFFICIAL_CIRCUITS.has(trackId) && isVehicleModelId(vehicle) && physics === shippingLapPhysicsVersion(vehicle, trackId);
 }
 
+/** A car or circuit id as it may stand in SQL text: the build's own ids, never a request's */
+const SQL_ID_RE = /^[a-z0-9_-]+$/;
+const sqlId = (id: string): string => {
+  if (!SQL_ID_RE.test(id)) throw new Error(`id not fit for SQL: ${id}`);
+  return `'${id}'`;
+};
+const sqlInt = (n: number): string => {
+  if (!Number.isInteger(n)) throw new Error(`revision not fit for SQL: ${n}`);
+  return String(n);
+};
+
 /**
  * SQL predicate matching every car's current shipping physics revision across all circuits, including any circuit
- * restarts in `CIRCUIT_BOARD_RESETS`. Keeps bind parameters tiny (3 today) regardless of how many circuits exist.
+ * restarts in `CIRCUIT_BOARD_RESETS`. The ids and revisions come from this build and are written into the SQL, not
+ * bound: D1 refuses a statement with more than 100 bound values, and one per car and per restarted circuit would grow
+ * past it as cars get revisions of their own (the all-cars board did, Dec 2026). `binds` stays empty.
  */
 export function currentProfilePhysicsWhere(): { sql: string; binds: unknown[] } {
   const commonBase = PHYSICS_VERSION;
@@ -129,21 +142,17 @@ export function currentProfilePhysicsWhere(): { sql: string; binds: unknown[] } 
   );
   const vehicleSql =
     specialVehicles.length > 0
-      ? `CASE vehicle ${specialVehicles.map(() => "WHEN ? THEN ?").join(" ")} ELSE ? END`
-      : "?";
-  const vehicleBinds: unknown[] = [...specialVehicles.flat(), commonBase];
+      ? `CASE vehicle ${specialVehicles.map(([v, rev]) => `WHEN ${sqlId(v)} THEN ${sqlInt(rev)}`).join(" ")} ELSE ${sqlInt(commonBase)} END`
+      : sqlInt(commonBase);
 
   const resetCircuits = Object.keys(CIRCUIT_BOARD_RESETS)
     .map((trackId) => [trackId, circuitRevision(trackId) * CIRCUIT_REVISION_STEP] as const)
     .filter(([, step]) => step > 0);
   if (resetCircuits.length === 0) {
-    return { sql: `physics = (${vehicleSql})`, binds: vehicleBinds };
+    return { sql: `physics = (${vehicleSql})`, binds: [] };
   }
-  const circuitSql = `CASE track_id ${resetCircuits.map(() => "WHEN ? THEN ?").join(" ")} ELSE 0 END`;
-  return {
-    sql: `physics = (${vehicleSql}) + (${circuitSql})`,
-    binds: [...vehicleBinds, ...resetCircuits.flat()],
-  };
+  const circuitSql = `CASE track_id ${resetCircuits.map(([t, step]) => `WHEN ${sqlId(t)} THEN ${sqlInt(step)}`).join(" ")} ELSE 0 END`;
+  return { sql: `physics = (${vehicleSql}) + (${circuitSql})`, binds: [] };
 }
 
 interface ProfileRow {

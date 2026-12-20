@@ -170,6 +170,8 @@
       "gainsTooFast": "賽車加速快過它的能力所及",
       "banned": "此車手無法發布到線上排行榜",
       "impliedSpeed": "位置紀錄顯示速度超過 420 km/h",
+      "lapTooFast": "這一圈快過任何賽車所能跑出的速度",
+      "lapTooShort": "這一圈沒有跑完整條賽道",
       "nameTakenApp": "這個名稱已被使用。如果它是你在 librecorsa.org 的名稱，請在那裡儲存車手金鑰，再到這裡的「圈速紀錄」載入，或登入持有金鑰的帳號。也可以改用其他名稱比賽",
       "serverProblem": "圈速榜發生問題，請稍後再試",
       "tooManyRequests": "請求次數過多，請稍後再試",

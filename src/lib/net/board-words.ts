@@ -48,6 +48,9 @@ export const BOARD_SENTENCES: Readonly<Record<string, MessageKey>> = {
   "Distance driven does not match the lap length": "game.board.errors.distanceVsLength",
   "The car gains speed faster than it can": "game.board.errors.gainsTooFast",
   "Positions imply a speed above 420 km/h": "game.board.errors.impliedSpeed",
+  "The lap is faster than any car can drive it": "game.board.errors.lapTooFast",
+  // The Worker's check of a lap against its circuit (cloudflare/api/lap-check.ts)
+  "The lap does not cover the circuit's length": "game.board.errors.lapTooShort",
   // The Worker's own answers on the boards' routes (cloudflare/api/index.ts), met on the lap card and the time trial box
   "The lap board had a problem. Try again in a moment": "game.board.errors.serverProblem",
   "The lap boards are off": "game.board.errors.boardOff",

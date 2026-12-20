@@ -170,6 +170,8 @@
       "gainsTooFast": "Xe tăng tốc nhanh hơn mức nó có thể",
       "banned": "Tay đua này không thể đăng lên bảng xếp hạng trực tuyến",
       "impliedSpeed": "Các vị trí đã ghi cho thấy tốc độ trên 420 km/h",
+      "lapTooFast": "Vòng này nhanh hơn mức bất kỳ xe nào có thể chạy",
+      "lapTooShort": "Vòng này không chạy hết toàn bộ đường đua",
       "nameTakenApp": "Tên này đã có người dùng. Nếu đó là tên của bạn trên librecorsa.org, hãy lưu khóa tay đua ở đó rồi tải vào đây trong Thành tích, hoặc đăng nhập vào tài khoản đang giữ khóa. Hoặc đua với tên khác",
       "serverProblem": "Bảng xếp hạng vòng gặp sự cố. Hãy thử lại sau giây lát",
       "tooManyRequests": "Quá nhiều yêu cầu, hãy thử lại sau",
