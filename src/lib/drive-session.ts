@@ -3559,6 +3559,7 @@ export class DriveSession {
       livery = resolveLivery(settings.liveryId, settings.customLivery, car);
       carRig = createCarRig(car);
       carRigCar = car;
+      visualFx.setLocalCar(carById(car));
       showroomPanels = false;
       carHeadlights = makeHeadlights(car, desiredHeadlightSpots());
       carHeadlights.attach(carRig.chassisGroup);
@@ -3765,6 +3766,7 @@ export class DriveSession {
 
     // Persistent 4-Wheel Skidmarks, Instanced Tire Smoke/Gravel & Multiplayer/AI Opponent Renderer
     const visualFx = new SimVisualFxManager(effectsGpu);
+    visualFx.setLocalCar(carById(carIdNow));
     scene.add(visualFx.group);
     // Every render of the scene (view, mirrors, probe faces, headset) refills the opponents' shared shadow and flare
     // pools first: after three updates the world matrices, before anything is culled or drawn
@@ -6031,8 +6033,11 @@ export class DriveSession {
     const kbAxleSlip = createAxleSlipSample();
     // The other cars, heard where they are from the active camera
     const opponentAudio = new OpponentAudio();
-    const opponentSound = (p: InterpolatedPeerState): CarSoundSource =>
-      opponentLiveryOf(p)?.sound ?? carForVehicle(p.vehicle ?? "lc26").sound;
+    const opponentSound = (p: InterpolatedPeerState): CarSoundSource => {
+      const own = carById(carIdNow);
+      if (p.isAiPeer && !p.bot && own.mod && own.physics === (p.vehicle ?? "lc26")) return own.sound;
+      return opponentLiveryOf(p)?.sound ?? carForVehicle(p.vehicle ?? "lc26").sound;
+    };
     const trackEnv = getTrackEnv();
     // Time of day / weather look: the sky follows the session's WeatherState at 10 Hz, the HUD badge at 2 Hz
     let lastSkyMs = -Infinity;
